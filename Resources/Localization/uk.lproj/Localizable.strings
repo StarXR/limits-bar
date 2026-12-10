@@ -2,6 +2,7 @@
 
 "Checking…" = "Перевірка…";
 "No supported CLIs found" = "Підтримувані CLI не знайдено";
+"No providers turned on. Choose them under Providers." = "Немає увімкнених сервісів. Виберіть їх у меню «Сервіси».";
 "Refresh Now" = "Оновити";
 "Providers" = "Сервіси";
 "%@ (not found)" = "%@ (не знайдено)";
@@ -10,7 +11,6 @@
 "Numbers" = "Цифри";
 "Launch at Login" = "Запускати під час входу";
 "Edit config.json…" = "Змінити config.json…";
-"Check for Updates…" = "Перевірити оновлення…";
 "Quit LimitsBar" = "Вийти з LimitsBar";
 "Alerts" = "Сповіщення";
 "Notify When Limits Run Low" = "Сповіщати, коли ліміт закінчується";
@@ -74,14 +74,11 @@
 "Third-Party Software" = "Стороннє ПЗ";
 
 /* Updates */
-"Automatic Updates" = "Автооновлення";
-"Check Automatically" = "Перевіряти автоматично";
-"Download and Install Automatically" = "Завантажувати й установлювати автоматично";
 
 /* Gemini, Cursor, Copilot */
 "%@ rejected the token (HTTP %d). %@" = "%@ відхилив токен (HTTP %d). %@";
-"No GitHub login found (Copilot plugin or gh CLI)" = "Вхід у GitHub не знайдено (плагін Copilot або gh CLI)";
-"Sign in to GitHub again (gh auth login)." = "Увійдіть у GitHub знову (gh auth login).";
+"No Copilot editor login found" = "Вхід у Copilot у редакторі не знайдено";
+"Sign in to Copilot in your editor again." = "Увійдіть у Copilot у редакторі знову.";
 "No Copilot plan on this GitHub account" = "На цьому акаунті GitHub немає плану Copilot";
 "No Gemini CLI login found" = "Вхід у Gemini CLI не знайдено";
 "Gemini CLI is not signed in with Google" = "Gemini CLI не авторизований через Google";

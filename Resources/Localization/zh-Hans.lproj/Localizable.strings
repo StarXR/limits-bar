@@ -2,6 +2,7 @@
 
 "Checking…" = "正在检查…";
 "No supported CLIs found" = "未找到受支持的 CLI";
+"No providers turned on. Choose them under Providers." = "未启用任何服务。请在“服务”中选择。";
 "Refresh Now" = "立即刷新";
 "Providers" = "服务";
 "%@ (not found)" = "%@（未找到）";
@@ -10,7 +11,6 @@
 "Numbers" = "数字";
 "Launch at Login" = "登录时启动";
 "Edit config.json…" = "编辑 config.json…";
-"Check for Updates…" = "检查更新…";
 "Quit LimitsBar" = "退出 LimitsBar";
 "Alerts" = "提醒";
 "Notify When Limits Run Low" = "额度快用完时提醒";
@@ -74,14 +74,11 @@
 "Third-Party Software" = "第三方软件";
 
 /* Updates */
-"Automatic Updates" = "自动更新";
-"Check Automatically" = "自动检查";
-"Download and Install Automatically" = "自动下载并安装";
 
 /* Gemini, Cursor, Copilot */
 "%@ rejected the token (HTTP %d). %@" = "%@ 拒绝了令牌（HTTP %d）。%@";
-"No GitHub login found (Copilot plugin or gh CLI)" = "未找到 GitHub 登录信息（Copilot 插件或 gh CLI）";
-"Sign in to GitHub again (gh auth login)." = "请重新登录 GitHub（gh auth login）。";
+"No Copilot editor login found" = "未找到编辑器中的 Copilot 登录信息";
+"Sign in to Copilot in your editor again." = "请在编辑器中重新登录 Copilot。";
 "No Copilot plan on this GitHub account" = "此 GitHub 帐户没有 Copilot 方案";
 "No Gemini CLI login found" = "未找到 Gemini CLI 登录信息";
 "Gemini CLI is not signed in with Google" = "Gemini CLI 未使用 Google 登录";

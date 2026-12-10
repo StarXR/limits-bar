@@ -2,6 +2,7 @@
 
 "Checking…" = "Vérification…";
 "No supported CLIs found" = "Aucune CLI prise en charge trouvée";
+"No providers turned on. Choose them under Providers." = "Aucun service activé. Choisissez-les dans « Services ».";
 "Refresh Now" = "Actualiser";
 "Providers" = "Services";
 "%@ (not found)" = "%@ (introuvable)";
@@ -10,7 +11,6 @@
 "Numbers" = "Chiffres";
 "Launch at Login" = "Ouvrir à la connexion";
 "Edit config.json…" = "Modifier config.json…";
-"Check for Updates…" = "Rechercher des mises à jour…";
 "Quit LimitsBar" = "Quitter LimitsBar";
 "Alerts" = "Alertes";
 "Notify When Limits Run Low" = "Prévenir quand une limite approche";
@@ -74,14 +74,11 @@
 "Third-Party Software" = "Logiciels tiers";
 
 /* Updates */
-"Automatic Updates" = "Mises à jour automatiques";
-"Check Automatically" = "Rechercher automatiquement";
-"Download and Install Automatically" = "Télécharger et installer automatiquement";
 
 /* Gemini, Cursor, Copilot */
 "%@ rejected the token (HTTP %d). %@" = "%@ a refusé le jeton (HTTP %d). %@";
-"No GitHub login found (Copilot plugin or gh CLI)" = "Aucune connexion GitHub trouvée (extension Copilot ou gh CLI)";
-"Sign in to GitHub again (gh auth login)." = "Reconnectez-vous à GitHub (gh auth login).";
+"No Copilot editor login found" = "Aucune connexion Copilot trouvée dans l’éditeur";
+"Sign in to Copilot in your editor again." = "Reconnectez-vous à Copilot dans votre éditeur.";
 "No Copilot plan on this GitHub account" = "Aucun forfait Copilot sur ce compte GitHub";
 "No Gemini CLI login found" = "Aucune connexion Gemini CLI trouvée";
 "Gemini CLI is not signed in with Google" = "Gemini CLI n’est pas connecté avec Google";

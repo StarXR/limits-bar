@@ -6,9 +6,7 @@
 
 <p align="center">
   Claude, Codex, Gemini, Cursor, Copilot, Muse and Devin limits in your Mac's menu bar.<br>
-  <a href="https://github.com/rromenskyi/limits-bar/releases/latest/download/LimitsBar.dmg"><b>Download</b></a> ·
-  <a href="https://rromenskyi.github.io/limits-bar/">Website</a> ·
-  <a href="https://github.com/rromenskyi/limits-bar/releases">Releases</a>
+  Security-hardened fork of <a href="https://github.com/rromenskyi/limits-bar">rromenskyi/limits-bar</a>
 </p>
 
 <p align="center">
@@ -33,13 +31,20 @@ dashboard uses, but hasn't been checked against a real account yet; if their row
 please open an issue.
 
 Any other service can be added with a small script (see [Custom providers](#custom-providers)).
-Providers whose CLI or login isn't found are hidden automatically, so you only see what you use.
 
-## Download
+## Changes in this fork
 
-Get `LimitsBar.dmg` from the [latest release](https://github.com/rromenskyi/limits-bar/releases/latest),
-open it and drag LimitsBar to Applications. It is signed with a Developer ID and notarized by
-Apple, and it updates itself (Sparkle). Requires macOS 14 or later.
+- **Providers are opt-in.** Built-in providers start off, and LimitsBar reads no vendor credentials
+  until you turn a provider on under **Providers** (or list it in `enabled` in config.json).
+- **No GitHub CLI token.** Copilot uses only the token a Copilot editor plugin stores. The
+  `gh auth token` fallback is gone, because that token usually has full `repo` scope.
+- **Devin keys go only to known hosts.** The API key is sent over HTTPS to `*.codeium.com`,
+  `*.windsurf.com`, `*.devin.ai` or `windsurf.fedstart.com`, whatever the credentials file says.
+- **No auto-update.** Sparkle and the upstream update feed are removed. Update by pulling upstream
+  changes, reviewing them, and rebuilding.
+- **Separate bundle id** (`io.github.starxr.limitsbar`), so it never collides with an upstream install.
+
+Requires macOS 14 or later. Build it from source (see [Building from source](#building-from-source)).
 
 ## Using it
 
@@ -55,7 +60,7 @@ and two bars per provider: the short window on top, the tightest longer window b
 
 Click the item, with either button, for the menu: every window with how much is left and when it
 resets, then **Refresh Now**, **Providers**, **Menu Bar Style**, **Alerts**, **Launch at Login**,
-**Edit config.json…**, **About LimitsBar** (links, sponsor page, licenses), **Check for Updates…**, **Automatic Updates** and **Quit**. Release builds check for updates once a day; **Automatic Updates** turns that off or lets updates download and install by themselves.
+**Edit config.json…**, **About LimitsBar** (links, sponsor page, licenses) and **Quit**.
 
 ### Alerts
 
@@ -88,13 +93,13 @@ Mac and calls the same usage endpoints those CLIs call:
 | Claude | login keychain item `Claude Code-credentials` (via `/usr/bin/security`), or `~/.claude/.credentials.json` | `GET api.anthropic.com/api/oauth/usage` |
 | Codex | `~/.codex/auth.json` (`$CODEX_HOME`) | `GET chatgpt.com/backend-api/wham/usage` |
 | Muse | none; runs `muse usage --json` | handled by the CLI |
-| Devin | `~/.local/share/devin/credentials.toml` | `GetUserStatus` on the server named in that file |
+| Devin | `~/.local/share/devin/credentials.toml` | `GetUserStatus` on the server named in that file, if it is a known Codeium, Windsurf or Devin host |
 | Gemini | `~/.gemini/oauth_creds.json` (`$GEMINI_CLI_HOME`) | `loadCodeAssist`, then `retrieveUserQuota` on `cloudcode-pa.googleapis.com` |
 | Cursor | Cursor's state database (`state.vscdb`, read-only via `/usr/bin/sqlite3`) | `GET cursor.com/api/usage-summary` |
-| Copilot | `~/.config/github-copilot/apps.json` or `hosts.json`, else `gh auth token` | `GET api.github.com/copilot_internal/user` |
+| Copilot | `~/.config/github-copilot/apps.json` or `hosts.json` | `GET api.github.com/copilot_internal/user` |
 
-Each token goes only to its own vendor. Nothing is stored, logged, or sent anywhere else. The
-only other network request is the update check against this repository's releases.
+Only providers you turn on are checked. Each token goes only to its own vendor. Nothing is stored,
+logged, or sent anywhere else, and LimitsBar makes no other network requests.
 
 LimitsBar never refreshes tokens itself. A refresh can rotate the refresh token and sign the CLI
 out, so when a token has expired the row shows as stale until you next use that CLI. (For Muse,
@@ -118,7 +123,7 @@ You can also edit the file by hand; it is re-read on every refresh. All fields a
 {
   "menuBar": "compact",
   "editor": "Sublime Text",
-  "disabled": ["devin"],
+  "enabled": ["claude", "codex"],
   "alerts": { "enabled": true, "thresholds": [20, 5], "muted": ["codex/Week"] },
   "custom": [
     { "id": "example", "name": "Example", "tag": "E",
@@ -132,7 +137,9 @@ You can also edit the file by hand; it is re-read on every refresh. All fields a
   Without it LimitsBar picks an installed code editor (VS Code, Cursor, Zed, Sublime Text, BBEdit,
   CotEditor, Nova, TextMate), then your plain-text editor, rather than the `.json` default, which
   is often Xcode
-- `disabled`: provider ids to hide (`claude`, `codex`, `muse`, `devin`, or a custom id)
+- `enabled`: built-in provider ids to turn on (`claude`, `codex`, `muse`, `devin`, `gemini`,
+  `cursor`, `copilot`). Built-ins are off unless listed. Custom providers are on by default
+- `disabled`: provider ids to turn off (built-in or custom). This wins over `enabled`
 - `alerts`: `enabled` (default `true`), `thresholds` in percent left (default `[20, 5]`), and
   `muted` windows as `"provider/Window"`
 - `custom`: extra providers, described below
@@ -161,22 +168,26 @@ Bars style the first one is the top bar. See [`examples/custom-provider.sh`](exa
 Requires Swift 6 (Xcode 16 or later).
 
 ```sh
-git clone https://github.com/rromenskyi/limits-bar.git
+git clone https://github.com/StarXR/limits-bar.git
 cd limits-bar
-./scripts/build-app.sh            # build/LimitsBar.app, ad-hoc signed, no auto-update
+./scripts/build-app.sh            # build/LimitsBar.app, ad-hoc signed
 open build/LimitsBar.app
 ```
+
+To sign with your own Developer ID, set `SIGN_IDENTITY="Developer ID Application: ..."`;
+`./scripts/build-dmg.sh` and `./scripts/notarize.sh` package and notarize the result.
 
 Other commands:
 
 ```sh
 swift test
-swift run LimitsBar --dump              # print normalized usage as JSON
+swift run LimitsBar --dump              # print normalized usage for enabled providers as JSON
+swift run LimitsBar --dump codex        # check only the named providers
 swift run LimitsBar --snapshot out.png  # render the menu rows and the menu bar item to PNGs
 ```
 
-Releases are described in [RELEASING.md](RELEASING.md). The website lives in `docs/`; its
-screenshots come from demo data (`LIMITSBAR_DEMO=1`, no real accounts):
+The upstream website lives in `docs/`; its screenshots come from demo data
+(`LIMITSBAR_DEMO=1`, no real accounts):
 
 ```sh
 ./scripts/build-app.sh
@@ -196,10 +207,10 @@ local addition, use a custom provider instead.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party software shipped in the app (Sparkle and what it bundles)
-is listed with its licenses in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the app shows the
-same text under **About LimitsBar**. If a dependency changes, regenerate it with
-`./scripts/make-notices.sh THIRD_PARTY_NOTICES.md` (CI checks it).
+MIT, see [LICENSE](LICENSE). The app ships no third-party software; [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+holds the trademark notice the app shows under **About LimitsBar**. If a dependency is added, add its
+license to `./scripts/make-notices.sh` and regenerate with `./scripts/make-notices.sh THIRD_PARTY_NOTICES.md`
+(CI checks it).
 
 Claude, Codex, Gemini, Cursor, GitHub Copilot, Devin and Muse are trademarks of their respective owners. LimitsBar is an
 independent project and is not affiliated with or endorsed by them.

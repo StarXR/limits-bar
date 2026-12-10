@@ -2,6 +2,7 @@
 
 "Checking…" = "Checking…";
 "No supported CLIs found" = "No supported CLIs found";
+"No providers turned on. Choose them under Providers." = "No providers turned on. Choose them under Providers.";
 "Refresh Now" = "Refresh Now";
 "Providers" = "Providers";
 "%@ (not found)" = "%@ (not found)";
@@ -10,7 +11,6 @@
 "Numbers" = "Numbers";
 "Launch at Login" = "Launch at Login";
 "Edit config.json…" = "Edit config.json…";
-"Check for Updates…" = "Check for Updates…";
 "Quit LimitsBar" = "Quit LimitsBar";
 "Alerts" = "Alerts";
 "Notify When Limits Run Low" = "Notify When Limits Run Low";
@@ -74,14 +74,11 @@
 "Third-Party Software" = "Third-Party Software";
 
 /* Updates */
-"Automatic Updates" = "Automatic Updates";
-"Check Automatically" = "Check Automatically";
-"Download and Install Automatically" = "Download and Install Automatically";
 
 /* Gemini, Cursor, Copilot */
 "%@ rejected the token (HTTP %d). %@" = "%@ rejected the token (HTTP %d). %@";
-"No GitHub login found (Copilot plugin or gh CLI)" = "No GitHub login found (Copilot plugin or gh CLI)";
-"Sign in to GitHub again (gh auth login)." = "Sign in to GitHub again (gh auth login).";
+"No Copilot editor login found" = "No Copilot editor login found";
+"Sign in to Copilot in your editor again." = "Sign in to Copilot in your editor again.";
 "No Copilot plan on this GitHub account" = "No Copilot plan on this GitHub account";
 "No Gemini CLI login found" = "No Gemini CLI login found";
 "Gemini CLI is not signed in with Google" = "Gemini CLI is not signed in with Google";

@@ -5,7 +5,7 @@ import Foundation
 ///
 ///     {
 ///       "menuBar": "compact",
-///       "disabled": ["devin"],
+///       "enabled": ["claude", "codex"],
 ///       "alerts": { "enabled": true, "thresholds": [20, 5], "muted": ["codex/Week"] },
 ///       "custom": [
 ///         { "id": "gemini", "name": "Gemini", "tag": "G",
@@ -15,7 +15,10 @@ import Foundation
 public struct Config: Codable, Equatable, Sendable {
     /// "compact" (default), "bars" or "numbers".
     public var menuBar: String?
-    /// Provider ids to hide. Providers whose CLI isn't installed are hidden automatically.
+    /// Built-in provider ids to turn on. Built-ins stay off, and their credentials unread, until
+    /// they are listed here. Custom providers are on unless listed in `disabled`.
+    public var enabled: [String]?
+    /// Provider ids to turn off. This wins over `enabled`.
     public var disabled: [String]?
     /// App that "Edit config.json…" opens: a name ("Sublime Text"), bundle id or path to the .app.
     public var editor: String?
@@ -24,9 +27,10 @@ public struct Config: Codable, Equatable, Sendable {
     /// Extra providers backed by a command that prints usage JSON.
     public var custom: [CustomProvider]
 
-    public init(menuBar: String? = nil, disabled: [String]? = nil, alerts: Alerts? = nil,
-                custom: [CustomProvider] = []) {
+    public init(menuBar: String? = nil, enabled: [String]? = nil, disabled: [String]? = nil,
+                alerts: Alerts? = nil, custom: [CustomProvider] = []) {
         self.menuBar = menuBar
+        self.enabled = enabled
         self.disabled = disabled
         self.alerts = alerts
         self.custom = custom
@@ -62,6 +66,7 @@ public struct Config: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         menuBar = try c.decodeIfPresent(String.self, forKey: .menuBar)
         editor = try c.decodeIfPresent(String.self, forKey: .editor)
+        enabled = try c.decodeIfPresent([String].self, forKey: .enabled)
         disabled = try c.decodeIfPresent([String].self, forKey: .disabled)
         alerts = try c.decodeIfPresent(Alerts.self, forKey: .alerts)
         custom = try c.decodeIfPresent([CustomProvider].self, forKey: .custom) ?? []
@@ -97,7 +102,9 @@ public struct Config: Codable, Equatable, Sendable {
     }
 
     public func isEnabled(_ id: ProviderID) -> Bool {
-        !(disabled ?? []).contains(id.id)
+        if (disabled ?? []).contains(id.id) { return false }
+        let isBuiltIn = ProviderID.builtIns.contains { $0.id == id.id }
+        return !isBuiltIn || (enabled ?? []).contains(id.id)
     }
 
     /// Built-ins in their usual order, each replaced in place by a custom provider with its id, then
