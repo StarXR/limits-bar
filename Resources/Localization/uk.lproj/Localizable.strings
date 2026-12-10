@@ -92,3 +92,6 @@
 "Chat" = "Чат";
 "Completions" = "Автодоповнення";
 "Premium" = "Преміум";
+"This login is turned off in CLIProxyAPI" = "Цей вхід вимкнено в CLIProxyAPI";
+"No CLIProxyAPI login found for %@" = "Вхід CLIProxyAPI для %@ не знайдено";
+"CLIProxyAPI hasn't refreshed this login. Check that it is running." = "CLIProxyAPI не оновив цей вхід. Перевірте, що його запущено.";

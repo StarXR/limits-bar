@@ -26,6 +26,8 @@ public struct Config: Codable, Equatable, Sendable {
     public var alerts: Alerts?
     /// Extra providers backed by a command that prints usage JSON.
     public var custom: [CustomProvider]
+    /// Extra Claude accounts signed in through CLIProxyAPI, each shown as its own row.
+    public var claudeAccounts: [ClaudeAccount]?
 
     public init(menuBar: String? = nil, enabled: [String]? = nil, disabled: [String]? = nil,
                 alerts: Alerts? = nil, custom: [CustomProvider] = []) {
@@ -70,6 +72,42 @@ public struct Config: Codable, Equatable, Sendable {
         disabled = try c.decodeIfPresent([String].self, forKey: .disabled)
         alerts = try c.decodeIfPresent(Alerts.self, forKey: .alerts)
         custom = try c.decodeIfPresent([CustomProvider].self, forKey: .custom) ?? []
+        claudeAccounts = try c.decodeIfPresent([ClaudeAccount].self, forKey: .claudeAccounts)
+    }
+
+    /// A Claude login kept by CLIProxyAPI, found by its email in CLIProxyAPI's auth directory.
+    public struct ClaudeAccount: Codable, Equatable, Sendable {
+        public var email: String
+        /// Row name; defaults to "Claude (email)".
+        public var name: String?
+        /// Menu bar letters; defaults to "C" plus the first letter of the email.
+        public var tag: String?
+        /// CLIProxyAPI's `auth-dir`; defaults to ~/.cli-proxy-api.
+        public var authDir: String?
+
+        public init(email: String, name: String? = nil, tag: String? = nil, authDir: String? = nil) {
+            self.email = email
+            self.name = name
+            self.tag = tag
+            self.authDir = authDir
+        }
+
+        public var authDirectory: URL {
+            URL(fileURLWithPath: ((authDir ?? "~/.cli-proxy-api") as NSString).expandingTildeInPath)
+        }
+
+        public var providerID: ProviderID {
+            let defaultTag = "C" + email.prefix(1).uppercased()
+            return ProviderID(id: "claude:" + email.lowercased(),
+                              displayName: name ?? "Claude (\(email))",
+                              shortTag: tag.flatMap { $0.isEmpty ? nil : String($0.prefix(2)) } ?? defaultTag)
+        }
+    }
+
+    /// Claude accounts with an email, one per email (first one wins).
+    public var validClaudeAccounts: [ClaudeAccount] {
+        var seen = Set<String>()
+        return (claudeAccounts ?? []).filter { !$0.email.isEmpty && seen.insert($0.email.lowercased()).inserted }
     }
 
     public struct CustomProvider: Codable, Equatable, Sendable {
@@ -108,11 +146,12 @@ public struct Config: Codable, Equatable, Sendable {
     }
 
     /// Built-ins in their usual order, each replaced in place by a custom provider with its id, then
-    /// the other custom providers.
+    /// the extra Claude accounts, then the other custom providers.
     public var allProviderIDs: [ProviderID] {
         let overrides = Dictionary(validCustom.map { ($0.id, $0.providerID) }, uniquingKeysWith: { a, _ in a })
         let builtIn = Set(ProviderID.builtIns.map(\.id))
         return ProviderID.builtIns.map { overrides[$0.id] ?? $0 }
+            + validClaudeAccounts.map(\.providerID)
             + validCustom.filter { !builtIn.contains($0.id) }.map(\.providerID)
     }
 

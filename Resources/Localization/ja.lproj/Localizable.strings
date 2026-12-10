@@ -92,3 +92,6 @@
 "Chat" = "チャット";
 "Completions" = "補完";
 "Premium" = "プレミアム";
+"This login is turned off in CLIProxyAPI" = "このログインは CLIProxyAPI で無効になっています";
+"No CLIProxyAPI login found for %@" = "%@ の CLIProxyAPI ログインが見つかりません";
+"CLIProxyAPI hasn't refreshed this login. Check that it is running." = "CLIProxyAPI がこのログインを更新していません。実行中か確認してください。";

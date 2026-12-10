@@ -92,3 +92,6 @@
 "Chat" = "Chat";
 "Completions" = "Completions";
 "Premium" = "Premium";
+"This login is turned off in CLIProxyAPI" = "This login is turned off in CLIProxyAPI";
+"No CLIProxyAPI login found for %@" = "No CLIProxyAPI login found for %@";
+"CLIProxyAPI hasn't refreshed this login. Check that it is running." = "CLIProxyAPI hasn't refreshed this login. Check that it is running.";

@@ -92,3 +92,6 @@
 "Chat" = "채팅";
 "Completions" = "코드 완성";
 "Premium" = "프리미엄";
+"This login is turned off in CLIProxyAPI" = "이 로그인은 CLIProxyAPI에서 꺼져 있음";
+"No CLIProxyAPI login found for %@" = "%@의 CLIProxyAPI 로그인을 찾을 수 없음";
+"CLIProxyAPI hasn't refreshed this login. Check that it is running." = "CLIProxyAPI가 이 로그인을 갱신하지 않았습니다. 실행 중인지 확인하십시오.";

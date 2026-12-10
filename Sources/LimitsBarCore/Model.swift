@@ -182,12 +182,13 @@ public enum Providers {
          GeminiProvider(), CursorProvider(), CopilotProvider()]
     }
 
-    /// Built-ins plus custom command providers from the config, in display order.
+    /// Built-ins, extra Claude accounts and custom command providers from the config, in display order.
     public static func all(config: Config) -> [any UsageProvider] {
         if DemoProvider.isEnabled { return DemoProvider.all() }
         let custom = Dictionary(config.validCustom.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let builtIn = Set(ProviderID.builtIns.map(\.id))
         return builtIns().map { p in custom[p.id.id].map { CommandProvider($0) } ?? p }
+            + config.validClaudeAccounts.map(ClaudeProxyProvider.init)
             + config.validCustom.filter { !builtIn.contains($0.id) }.map(CommandProvider.init)
     }
 }

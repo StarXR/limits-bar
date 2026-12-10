@@ -20,13 +20,17 @@ public struct ClaudeProvider: UsageProvider {
             if let exp = creds.expiresAt, exp < Date() {
                 throw ProviderError.stale(L("Token expired. Use Claude Code once to refresh it."))
             }
-            var req = URLRequest(url: Self.usageURL)
-            req.setValue("Bearer \(creds.accessToken)", forHTTPHeaderField: "Authorization")
-            req.setValue("oauth-2025-04-20", forHTTPHeaderField: "anthropic-beta")
-            req.setValue("application/json", forHTTPHeaderField: "Accept")
-            let json = try await HTTP.json(req, provider: "Claude")
-            return ProviderSnapshot(provider: id, plan: creds.plan, windows: try Self.parse(json))
+            return ProviderSnapshot(provider: id, plan: creds.plan, windows: try await Self.usage(token: creds.accessToken))
         }
+    }
+
+    /// Asks the usage endpoint for the windows of the account the OAuth token belongs to.
+    static func usage(token: String) async throws -> [UsageWindow] {
+        var req = URLRequest(url: usageURL)
+        req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        req.setValue("oauth-2025-04-20", forHTTPHeaderField: "anthropic-beta")
+        req.setValue("application/json", forHTTPHeaderField: "Accept")
+        return try parse(try await HTTP.json(req, provider: "Claude"))
     }
 
     struct Credentials {
