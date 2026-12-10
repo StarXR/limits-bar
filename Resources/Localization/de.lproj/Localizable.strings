@@ -92,3 +92,6 @@
 "Chat" = "Chat";
 "Completions" = "Vervollständigungen";
 "Premium" = "Premium";
+"This login is turned off in CLIProxyAPI" = "Diese Anmeldung ist in CLIProxyAPI deaktiviert";
+"No CLIProxyAPI login found for %@" = "Keine CLIProxyAPI-Anmeldung für %@ gefunden";
+"CLIProxyAPI hasn't refreshed this login. Check that it is running." = "CLIProxyAPI hat diese Anmeldung nicht erneuert. Prüfe, ob es läuft.";

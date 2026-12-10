@@ -336,6 +336,29 @@ private func json(_ s: String) throws -> [String: Any] {
         #expect(!DevinProvider.isSafeServer(URL(string: "http://server.codeium.com/x")!))
         #expect(!DevinProvider.isSafeServer(URL(string: "http://localhost:8080/x")!))
     }
+
+    @Test func claudeProxyAccounts() throws {
+        let c = try JSONDecoder().decode(Config.self, from: Data("""
+        {"claudeAccounts":[{"email":"Marketing@example.com","name":"Claude Marketing"},
+                           {"email":"marketing@example.com"}]}
+        """.utf8))
+        #expect(c.validClaudeAccounts.count == 1)
+        let id = c.validClaudeAccounts[0].providerID
+        #expect(id.id == "claude:marketing@example.com")
+        #expect(id.shortTag == "CM")
+        #expect(c.isEnabled(id))
+        #expect(c.allProviderIDs.map(\.id).contains(id.id))
+
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try #"{"type":"codex","email":"marketing@example.com","access_token":"x"}"#
+            .write(to: dir.appendingPathComponent("claude-a-codex.json"), atomically: true, encoding: .utf8)
+        try #"{"type":"claude","email":"marketing@example.com","access_token":"tok"}"#
+            .write(to: dir.appendingPathComponent("claude-b-marketing@example.com.json"), atomically: true, encoding: .utf8)
+        let auth = try ClaudeProxyProvider.findAuth(email: "MARKETING@example.com", in: dir)
+        #expect(auth["access_token"] as? String == "tok")
+        #expect(throws: ProviderError.self) { try ClaudeProxyProvider.findAuth(email: "other@example.com", in: dir) }
+    }
 }
 
 @Suite struct SecondReviewFixes {

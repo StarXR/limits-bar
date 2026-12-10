@@ -92,3 +92,6 @@
 "Chat" = "聊天";
 "Completions" = "代码补全";
 "Premium" = "高级";
+"This login is turned off in CLIProxyAPI" = "此登录已在 CLIProxyAPI 中停用";
+"No CLIProxyAPI login found for %@" = "未找到 %@ 的 CLIProxyAPI 登录信息";
+"CLIProxyAPI hasn't refreshed this login. Check that it is running." = "CLIProxyAPI 尚未刷新此登录。请检查它是否正在运行。";

@@ -140,6 +140,16 @@ You can also edit the file by hand; it is re-read on every refresh. All fields a
 - `enabled`: built-in provider ids to turn on (`claude`, `codex`, `muse`, `devin`, `gemini`,
   `cursor`, `copilot`). Built-ins are off unless listed. Custom providers are on by default
 - `disabled`: provider ids to turn off (built-in or custom). This wins over `enabled`
+- `claudeAccounts`: extra Claude accounts signed in through
+  [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI), one row each. Each entry has
+  `email` (required), `name`, `tag` (menu bar letters, default `C` plus the email's first
+  letter) and `authDir` (default `~/.cli-proxy-api`). LimitsBar finds the login file with that
+  email and only reads its access token; CLIProxyAPI keeps refreshing it. Entries are on unless
+  their id (`claude:<email>`) is in `disabled`.
+
+  ```json
+  "claudeAccounts": [{ "email": "marketing@example.com", "name": "Claude Marketing", "tag": "CM" }]
+  ```
 - `alerts`: `enabled` (default `true`), `thresholds` in percent left (default `[20, 5]`), and
   `muted` windows as `"provider/Window"`
 - `custom`: extra providers, described below
