@@ -3,7 +3,7 @@ import LimitsBarCore
 
 /// The standard About panel, with links to the project and the bundled third-party notices.
 @MainActor enum AboutPanel {
-    static let project = URL(string: "https://github.com/rromenskyi/limits-bar")!
+    static let project = URL(string: "https://github.com/StarXR/limits-bar")!
     static let website = URL(string: "https://rromenskyi.github.io/limits-bar/")!
     static let sponsor = URL(string: "https://github.com/sponsors/rromenskyi")!
 

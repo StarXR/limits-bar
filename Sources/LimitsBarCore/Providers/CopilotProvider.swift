@@ -2,9 +2,10 @@ import Foundation
 
 /// GitHub Copilot monthly quotas (chat, completions, premium requests).
 ///
-/// Uses the GitHub token of a Copilot editor plugin (`~/.config/github-copilot/apps.json` or
-/// `hosts.json`) or, failing that, of the GitHub CLI (`gh auth token`), and reads the quota snapshot
-/// that Copilot clients show. Read-only: the token is never refreshed or stored.
+/// Uses the token a Copilot editor plugin stores (`~/.config/github-copilot/apps.json` or
+/// `hosts.json`), which is issued to the Copilot app, and reads the quota snapshot that Copilot
+/// clients show. The GitHub CLI token is never read because it usually has full `repo` scope.
+/// Read-only: the token is never refreshed or stored.
 public struct CopilotProvider: UsageProvider {
     public let id = ProviderID.copilot
     public init() {}
@@ -13,32 +14,28 @@ public struct CopilotProvider: UsageProvider {
 
     public func fetch() async -> ProviderSnapshot {
         await snapshot {
-            guard let token = await Self.token() else {
-                throw ProviderError.notConfigured(L("No GitHub login found (Copilot plugin or gh CLI)"))
+            guard let token = Self.token() else {
+                throw ProviderError.notConfigured(L("No Copilot editor login found"))
             }
             var req = URLRequest(url: Self.userURL)
             req.setValue("token \(token)", forHTTPHeaderField: "Authorization")
             req.setValue("application/json", forHTTPHeaderField: "Accept")
             req.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
             let json = try await HTTP.json(req, provider: "GitHub",
-                                           staleHint: L("Sign in to GitHub again (gh auth login)."),
+                                           staleHint: L("Sign in to Copilot in your editor again."),
                                            notFound: L("No Copilot plan on this GitHub account"))
             return try Self.parse(json)
         }
     }
 
-    static func token() async -> String? {
+    static func token() -> String? {
         let dir = (Env.value("XDG_CONFIG_HOME").map { URL(fileURLWithPath: $0) }
             ?? Env.home.appendingPathComponent(".config")).appendingPathComponent("github-copilot")
         for file in ["apps.json", "hosts.json"] {
             if let data = try? Data(contentsOf: dir.appendingPathComponent(file)),
                let t = pluginToken(data) { return t }
         }
-        guard let gh = Env.which("gh"),
-              let r = try? await Shell.run(gh, ["auth", "token", "--hostname", "github.com"], timeout: 10),
-              r.status == 0 else { return nil }
-        let t = String(decoding: r.stdout, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-        return t.isEmpty || t.contains(where: \.isWhitespace) ? nil : t
+        return nil
     }
 
     /// `{"github.com:Iv1.b507a08c87ecfe98": {"user": "...", "oauth_token": "gho_..."}}`; only

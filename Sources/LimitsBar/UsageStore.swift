@@ -67,8 +67,16 @@ final class UsageStore {
 
     func setEnabled(_ id: ProviderID, _ on: Bool) {
         mutateConfig { c in
+            var enabled = Set(c.enabled ?? [])
             var disabled = Set(c.disabled ?? [])
-            if on { disabled.remove(id.id) } else { disabled.insert(id.id) }
+            if on {
+                enabled.insert(id.id)
+                disabled.remove(id.id)
+            } else {
+                enabled.remove(id.id)
+                disabled.insert(id.id)
+            }
+            c.enabled = enabled.isEmpty ? nil : enabled.sorted()
             c.disabled = disabled.isEmpty ? nil : disabled.sorted()
         }
         if on { Task { await refresh() } }

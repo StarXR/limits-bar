@@ -140,11 +140,12 @@ private func json(_ s: String) throws -> [String: Any] {
     @Test func emptyAndPartialFiles() throws {
         let c = try JSONDecoder().decode(Config.self, from: Data("{}".utf8))
         #expect(c.custom.isEmpty)
-        #expect(c.isEnabled(.claude))
+        #expect(ProviderID.builtIns.allSatisfy { !c.isEnabled($0) })  // built-ins are opt-in
 
-        let d = try JSONDecoder().decode(Config.self, from: Data(#"{"disabled":["devin"],"menuBar":"numbers"}"#.utf8))
-        #expect(!d.isEnabled(.devin))
-        #expect(d.isEnabled(.muse))
+        let d = try JSONDecoder().decode(Config.self, from: Data(#"{"enabled":["claude","devin"],"disabled":["devin"],"menuBar":"numbers"}"#.utf8))
+        #expect(d.isEnabled(.claude))
+        #expect(!d.isEnabled(.devin))  // disabled wins
+        #expect(!d.isEnabled(.muse))
         #expect(d.menuBar == "numbers")
     }
 
@@ -156,12 +157,13 @@ private func json(_ s: String) throws -> [String: Any] {
         #expect(c.allProviderIDs.map(\.id) == ["claude", "codex", "muse", "devin", "gemini", "cursor", "copilot", "gem", "or"])
         #expect(c.custom[0].providerID.shortTag == "G")
         #expect(c.custom[1].providerID.shortTag == "OR")
+        #expect(c.isEnabled(c.custom[1].providerID))  // custom providers are on by default
     }
 
     @Test func roundTripsThroughFile() throws {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString).appendingPathComponent("config.json")
-        let c = Config(menuBar: "numbers", disabled: ["codex"],
+        let c = Config(menuBar: "numbers", enabled: ["claude"], disabled: ["codex"],
                        custom: [.init(id: "e", name: "Example", command: ["~/bin/e"], timeout: 5)])
         try c.save(to: url)
         let (loaded, err) = Config.load(from: url)
@@ -324,9 +326,15 @@ private func json(_ s: String) throws -> [String: Any] {
         #expect(t["windsurf_api_key"] == "abc")
         #expect(t["api_server_url"] == "https://example.invalid")
         #expect(t["plain"] == "value")
-        #expect(DevinProvider.isSafeServer(URL(string: "https://server.example.invalid/x")!))
-        #expect(DevinProvider.isSafeServer(URL(string: "http://localhost:8080/x")!))
-        #expect(!DevinProvider.isSafeServer(URL(string: "http://server.example.invalid/x")!))
+        #expect(DevinProvider.isSafeServer(URL(string: "https://server.codeium.com/x")!))
+        #expect(DevinProvider.isSafeServer(URL(string: "https://server.self-serve.windsurf.com/x")!))
+        #expect(DevinProvider.isSafeServer(URL(string: "https://eu.windsurf.com/_route/api_server/x")!))
+        #expect(DevinProvider.isSafeServer(URL(string: "https://windsurf.fedstart.com/x")!))
+        #expect(!DevinProvider.isSafeServer(URL(string: "https://server.example.invalid/x")!))
+        #expect(!DevinProvider.isSafeServer(URL(string: "https://server.codeium.com.example.invalid/x")!))
+        #expect(!DevinProvider.isSafeServer(URL(string: "https://notcodeium.com/x")!))
+        #expect(!DevinProvider.isSafeServer(URL(string: "http://server.codeium.com/x")!))
+        #expect(!DevinProvider.isSafeServer(URL(string: "http://localhost:8080/x")!))
     }
 }
 

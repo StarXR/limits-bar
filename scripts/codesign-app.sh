@@ -16,21 +16,23 @@ OPTS=(--force --timestamp --options runtime --sign "$IDENTITY")
 
 # Nested code first, deepest paths first: loose executables, then XPC services and helper
 # apps (keeping their entitlements), then frameworks, then the app itself.
-while IFS= read -r -d '' f; do
-  [[ -L "$f" ]] && continue
-  file -b "$f" | grep -q "Mach-O" || continue
-  [[ "$f" == "$APP/Contents/MacOS/LimitsBar" ]] && continue
-  [[ "$f" == *.xpc/Contents/MacOS/* || "$f" == *.app/Contents/MacOS/* ]] && continue
-  codesign "${OPTS[@]}" --preserve-metadata=entitlements "$f"
-done < <(find "$APP/Contents/Frameworks" -type f -perm -u+x -print0 | sort -rz)
+if [[ -d "$APP/Contents/Frameworks" ]]; then
+  while IFS= read -r -d '' f; do
+    [[ -L "$f" ]] && continue
+    file -b "$f" | grep -q "Mach-O" || continue
+    [[ "$f" == "$APP/Contents/MacOS/LimitsBar" ]] && continue
+    [[ "$f" == *.xpc/Contents/MacOS/* || "$f" == *.app/Contents/MacOS/* ]] && continue
+    codesign "${OPTS[@]}" --preserve-metadata=entitlements "$f"
+  done < <(find "$APP/Contents/Frameworks" -type f -perm -u+x -print0 | sort -rz)
 
-while IFS= read -r -d '' b; do
-  if [[ "$b" == *.xpc || "$b" == *.app ]]; then
-    codesign "${OPTS[@]}" --preserve-metadata=entitlements "$b"
-  else
-    codesign "${OPTS[@]}" "$b"
-  fi
-done < <(find "$APP/Contents/Frameworks" -depth -type d \( -name "*.xpc" -o -name "*.app" -o -name "*.framework" \) -print0)
+  while IFS= read -r -d '' b; do
+    if [[ "$b" == *.xpc || "$b" == *.app ]]; then
+      codesign "${OPTS[@]}" --preserve-metadata=entitlements "$b"
+    else
+      codesign "${OPTS[@]}" "$b"
+    fi
+  done < <(find "$APP/Contents/Frameworks" -depth -type d \( -name "*.xpc" -o -name "*.app" -o -name "*.framework" \) -print0)
+fi
 
 codesign "${OPTS[@]}" "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP"

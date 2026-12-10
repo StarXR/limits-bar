@@ -44,11 +44,18 @@ public struct DevinProvider: UsageProvider {
         }
     }
 
-    /// The API key is only ever sent over HTTPS, or plain HTTP to this Mac.
+    /// Domains the Devin, Windsurf and Codeium clients use for their API server: the default
+    /// server.codeium.com, server.self-serve.windsurf.com, and regional or enterprise *.windsurf.com.
+    static let trustedDomains = ["codeium.com", "windsurf.com", "devin.ai"]
+    /// Single hosts outside those domains (Windsurf for US government).
+    static let trustedHosts = ["windsurf.fedstart.com"]
+
+    /// The API key is only sent over HTTPS to a known Devin, Windsurf or Codeium host, so an edited
+    /// credentials file can't send it anywhere else.
     static func isSafeServer(_ url: URL) -> Bool {
-        guard let host = url.host, !host.isEmpty else { return false }
-        if url.scheme == "https" { return true }
-        return url.scheme == "http" && ["localhost", "127.0.0.1", "::1"].contains(host)
+        guard url.scheme == "https", let host = url.host?.lowercased(), !host.isEmpty else { return false }
+        if trustedHosts.contains(host) { return true }
+        return trustedDomains.contains { host == $0 || host.hasSuffix("." + $0) }
     }
 
     /// Reader for the flat `key = "value"` credentials file: handles double or single quotes and

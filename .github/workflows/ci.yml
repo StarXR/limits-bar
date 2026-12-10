@@ -29,7 +29,8 @@ jobs:
         run: |
           APP=build/LimitsBar.app
           plutil -lint "$APP/Contents/Info.plist"
-          test -d "$APP/Contents/Frameworks/Sparkle.framework"
+          test ! -e "$APP/Contents/Frameworks"
+          ! plutil -extract SUFeedURL raw "$APP/Contents/Info.plist" >/dev/null 2>&1
           test -f "$APP/Contents/Resources/AppIcon.icns"
           test -f "$APP/Contents/Resources/LICENSE"
           diff THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/THIRD_PARTY_NOTICES.md" \
@@ -38,5 +39,4 @@ jobs:
           have="$(ls -d "$APP"/Contents/Resources/*.lproj | wc -l | tr -d ' ')"
           [[ "$have" == "$want" ]] || { echo "error: $have of $want localizations bundled" >&2; exit 1; }
           lipo -info "$APP/Contents/MacOS/LimitsBar" | grep -q "x86_64 arm64\|arm64 x86_64"
-          lipo -info "$APP/Contents/Frameworks/Sparkle.framework/Sparkle" | grep -q "x86_64 arm64\|arm64 x86_64"
           codesign --verify --deep --strict "$APP"

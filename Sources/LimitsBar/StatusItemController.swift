@@ -1,7 +1,6 @@
 import AppKit
 import LimitsBarCore
 import Observation
-import Sparkle
 import SwiftUI
 
 /// Owns the menu bar item. Following the macOS HIG for menu bar extras, a click (left or right)
@@ -14,15 +13,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let menu = NSMenu()
     private let alerts: AlertNotifier
-    private let updater: SPUStandardUpdaterController?
     private var menuIsOpen = false
 
     static let thresholdChoices: [Double] = [50, 30, 20, 10, 5]
 
-    init(store: UsageStore, alerts: AlertNotifier, updater: SPUStandardUpdaterController?) {
+    init(store: UsageStore, alerts: AlertNotifier) {
         self.store = store
         self.alerts = alerts
-        self.updater = updater
         super.init()
         menu.delegate = self
         menu.autoenablesItems = false
@@ -105,7 +102,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         builtLayoutKey = layoutKey
         menu.removeAllItems()
 
-        if store.visible.isEmpty {
+        if !store.allProviders.contains(where: { store.isEnabled($0) }) {
+            menu.addItem(disabled(L("No providers turned on. Choose them under Providers.")))
+        } else if store.visible.isEmpty {
             menu.addItem(disabled(L(store.snapshots.isEmpty ? "Checking…" : "No supported CLIs found")))
         }
         for id in store.visible {
@@ -151,43 +150,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(item(L("Edit config.json…"), #selector(editConfig)))
         menu.addItem(.separator())
         menu.addItem(item(L("About LimitsBar"), #selector(showAbout)))
-        if let updater {
-            let mi = NSMenuItem(title: L("Check for Updates…"),
-                                action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "")
-            mi.target = updater
-            menu.addItem(mi)
-            menu.addItem(updatesItem(updater.updater))
-        }
         menu.addItem(.separator())
         menu.addItem(item(L("Quit LimitsBar"), #selector(quit), key: "q"))
-    }
-
-    /// Sparkle's own settings, stored in its defaults: daily check (on by default in release
-    /// builds) and silent download and install.
-    private func updatesItem(_ updater: SPUUpdater) -> NSMenuItem {
-        let root = NSMenuItem(title: L("Automatic Updates"), action: nil, keyEquivalent: "")
-        let sub = NSMenu()
-        sub.autoenablesItems = false
-        let check = item(L("Check Automatically"), #selector(toggleAutoCheck))
-        check.state = updater.automaticallyChecksForUpdates ? .on : .off
-        sub.addItem(check)
-        let install = item(L("Download and Install Automatically"), #selector(toggleAutoInstall))
-        install.state = updater.automaticallyDownloadsUpdates ? .on : .off
-        install.isEnabled = updater.automaticallyDownloadsUpdates
-            || (updater.automaticallyChecksForUpdates && updater.allowsAutomaticUpdates)
-        sub.addItem(install)
-        root.submenu = sub
-        return root
-    }
-
-    @objc private func toggleAutoCheck() {
-        guard let u = updater?.updater else { return }
-        u.automaticallyChecksForUpdates.toggle()
-    }
-
-    @objc private func toggleAutoInstall() {
-        guard let u = updater?.updater else { return }
-        u.automaticallyDownloadsUpdates.toggle()
     }
 
     private func alertsItem() -> NSMenuItem {
@@ -309,11 +273,6 @@ struct UpdatedRow: View {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controller: StatusItemController?
     private var alerts: AlertNotifier?
-    /// Sparkle runs only in a bundle that names a feed (release builds), never for `swift run`.
-    private let updater: SPUStandardUpdaterController? =
-        Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") != nil
-            ? SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
-            : nil
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Screenshot helper: LIMITSBAR_APPEARANCE=light|dark forces the app's appearance.
@@ -328,7 +287,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { await alerts?.process(snapshots) }
         }
         self.alerts = alerts
-        controller = StatusItemController(store: store, alerts: alerts, updater: updater)
+        controller = StatusItemController(store: store, alerts: alerts)
         store.start()
         AboutPanel.captureIfRequested()
         // Debug hook: LIMITSBAR_SEND_TEST_ALERT=1 posts the test alert shortly after launch.
