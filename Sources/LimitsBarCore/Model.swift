@@ -40,7 +40,7 @@ public struct ProviderID: Hashable, Sendable, Encodable {
     public static let gemini = ProviderID(id: "gemini", displayName: "Gemini", shortTag: "G")
     public static let cursor = ProviderID(id: "cursor", displayName: "Cursor", shortTag: "U")
     public static let copilot = ProviderID(id: "copilot", displayName: "Copilot", shortTag: "P")
-    public static let builtIns: [ProviderID] = [.claude, .codex, .muse, .devin, .gemini, .cursor, .copilot]
+    public static let builtIns: [ProviderID] = [.codex, .claude, .muse, .devin, .gemini, .cursor, .copilot]
 
     public func encode(to encoder: Encoder) throws {
         var c = encoder.singleValueContainer()
@@ -178,7 +178,7 @@ extension UsageProvider {
 
 public enum Providers {
     public static func builtIns() -> [any UsageProvider] {
-        [ClaudeProvider(), CodexProvider(), MuseProvider(), DevinProvider(),
+        [CodexProvider(), ClaudeProvider(), MuseProvider(), DevinProvider(),
          GeminiProvider(), CursorProvider(), CopilotProvider()]
     }
 

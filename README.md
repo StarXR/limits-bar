@@ -48,7 +48,7 @@ Requires macOS 14 or later. Build it from source (see [Building from source](#bu
 
 ## Using it
 
-The menu bar shows one small level bar per provider, in the order Claude, Codex, Muse, Devin, Gemini, Cursor, Copilot,
+The menu bar shows one small level bar per provider, in the order Codex, Claude, Muse, Devin, Gemini, Cursor, Copilot,
 filled to what's left of its tightest window. Four providers take about 20 pt, so the item stays
 visible next to the camera notch. Under **Menu Bar Style** you can switch to **Bars** (a letter
 and two bars per provider: the short window on top, the tightest longer window below) or **Numbers**

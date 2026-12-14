@@ -34,7 +34,7 @@ public struct CodexProvider: UsageProvider {
     }
 
     static func parse(_ json: [String: Any]) throws -> ProviderSnapshot {
-        let plan = (json["plan_type"] as? String)?.capitalized
+        let plan = (json["plan_type"] as? String).map(planName)
         var windows: [UsageWindow] = []
         // A 200 without the usage envelope means the API changed or answered with an error object.
         guard let rl = json["rate_limit"] as? [String: Any] else {
@@ -46,6 +46,12 @@ public struct CodexProvider: UsageProvider {
             windows.append(.fromUsed(label: label, usedPercent: used, resetsAt: Dates.unixSeconds(w["reset_at"])))
         }
         return ProviderSnapshot(provider: .codex, plan: plan, windows: windows)
+    }
+
+    /// Turns plan codes like "self_serve_business_prolite" into "Business Pro Lite".
+    static func planName(_ code: String) -> String {
+        let known = ["self_serve_business_prolite": "Business Pro Lite"]
+        return known[code.lowercased()] ?? code.replacingOccurrences(of: "_", with: " ").capitalized
     }
 
     /// 18000 -> "5h", 604800 -> "Week", 86400 -> "Day"
